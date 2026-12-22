@@ -1,0 +1,13 @@
+{
+  "startDate": "2017-01-01",
+  "endDate": "2026-08-01",
+  "underlying": "SPY",
+  "strategy": "WEALTHY_OPTION_PUTS_AND_CALLS_REPLICATION",
+  "initialCapital": 50000,
+  "commissionPerContractPerLeg": 1.00,
+  "slippagePerContractPerLeg": 0.00,
+  "woMaximumDeltaDeviation": 0.02,
+  "woMaximumRelativeSpread": 0.50,
+  "woProfitTargetFillMode": "ASK_OR_LIQUID_60_PERCENT",
+  "simulatedAvailableFundsPercent": 100
+}

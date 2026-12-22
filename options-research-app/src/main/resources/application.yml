@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: options-backtester-research
+  jackson:
+    default-property-inclusion: non_null
+  datasource:
+    # WAL prevents historical reads from blocking an importer. mmap and the
+    # page cache improve large SQLite scans without retaining option chains in
+    # the Java heap.
+    url: jdbc:sqlite:${research.database-path}?journal_mode=WAL&synchronous=NORMAL&busy_timeout=30000&cache_size=-262144&mmap_size=1073741824&temp_store=MEMORY
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+      connection-test-query: SELECT 1
+      connection-init-sql: PRAGMA foreign_keys=ON
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+server:
+  address: 127.0.0.1
+  port: 4100
+
+options-backtester:
+  risk:
+    max-risk-per-trade-percent: 0.50
+    max-daily-loss-percent: 1.00
+    max-monthly-loss-percent: 3.00
+    minimum-available-funds-percent: 40.00
+    max-available-funds-per-trade-percent: 10.00
+    maximum-contracts: 10
+  dataset:
+    default-underlying: XSP
+    minimum-candidate-delta: 0.055
+    maximum-candidate-delta: 0.075
+
+research:
+  database-path: ${RESEARCH_DATABASE_PATH:./data/historical.db}
+  cboe-vix:
+    source-url: https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+    raw-directory: ./data/raw/cboe
+    default-years: 10
+    connect-timeout: PT10S
+    request-timeout: PT45S
+  thetadata:
+    base-url: http://127.0.0.1:25503/v3
+    raw-directory: ./data/raw/thetadata
+    default-underlying: XSP
+    # 0DTE observations track positions opened earlier; new entries still
+    # require at least 1 DTE.
+    minimum-dte: 0
+    maximum-dte: 4
+    strike-range: 100
+    right: put
+    historical-interval: 5m
+    historical-start-time: "09:30:00"
+    historical-end-time: "16:00:00"
+    maximum-import-calendar-days: 3660
+    maximum-concurrent-requests: ${THETADATA_MAX_CONCURRENT_REQUESTS:4}
+    database-batch-size: ${THETADATA_DATABASE_BATCH_SIZE:2000}
+    archive-raw-responses: ${THETADATA_ARCHIVE_RAW_RESPONSES:false}
+    connect-timeout: PT3S
+    request-timeout: PT90S
